@@ -136,9 +136,6 @@ dependencies {
     // WorkManager for background downloads
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 
-    // MP4 metadata embedding
-    implementation("com.github.mpatric:mp4ameta:0.13.0")
-
     // Cast SDK for Chromecast
     implementation("com.google.android.gms:play-services-cast-framework:21.4.0")
 
