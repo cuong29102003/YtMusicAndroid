@@ -18,11 +18,12 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v2
         with:
           api-level: 34
           ndk-version: r26c
           build-tools-version: '34.0.0'
+          emulator: false
 
       - name: Generate debug keystore
         run: |
