@@ -59,14 +59,24 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
-      - name: List APK outputs
+      - name: Find and copy APK
         run: |
           echo "=== Finding APK files ===" | tee -a build.log
-          find . -name "*.apk" -type f 2>/dev/null | head -20 | tee -a build.log
-          echo "=== Checking app/build/outputs ===" | tee -a build.log
-          ls -la app/build/outputs/ 2>/dev/null || echo "No outputs dir" | tee -a build.log
-          ls -la app/build/outputs/apk/ 2>/dev/null || echo "No apk dir" | tee -a build.log
-          ls -la app/build/outputs/apk/debug/ 2>/dev/null || echo "No debug dir" | tee -a build.log
+          APK_FILE=$(find . -name "*.apk" -type f 2>/dev/null | head -1)
+          echo "Found APK: $APK_FILE" | tee -a build.log
+          if [ -n "$APK_FILE" ] && [ -f "$APK_FILE" ]; then
+            mkdir -p artifacts
+            cp "$APK_FILE" artifacts/app-debug.apk
+            echo "Copied to artifacts/app-debug.apk" | tee -a build.log
+            ls -la artifacts/app-debug.apk | tee -a build.log
+          else
+            echo "ERROR: No APK file found!" | tee -a build.log
+            echo "=== Checking app/build/outputs ===" | tee -a build.log
+            ls -la app/build/outputs/ 2>/dev/null || echo "No outputs dir" | tee -a build.log
+            ls -la app/build/outputs/apk/ 2>/dev/null || echo "No apk dir" | tee -a build.log
+            ls -la app/build/outputs/apk/debug/ 2>/dev/null || echo "No debug dir" | tee -a build.log
+            exit 1
+          fi
 
       - name: Upload Build Log
         if: always()
@@ -80,6 +90,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: YtMusicAndroid-debug
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/**/*.apk
+          path: artifacts/app-debug.apk
