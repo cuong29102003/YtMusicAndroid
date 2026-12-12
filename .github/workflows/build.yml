@@ -35,6 +35,11 @@ jobs:
         with:
           gradle-version: 8.5
 
+      - name: Generate Gradle Wrapper
+        run: |
+          gradle wrapper --gradle-version 8.5 --distribution-type bin
+          chmod +x gradlew
+
       - name: Generate debug keystore
         run: |
           keytool -genkeypair \
