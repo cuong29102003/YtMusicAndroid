@@ -59,8 +59,13 @@ jobs:
       - name: Build Debug APK
         run: |
           ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
-          echo "=== Gradle tasks ===" | tee -a build.log
-          ./gradlew tasks --all 2>&1 | grep -i "assemble\|apk\|bundle" | tee -a build.log
+          echo "=== BUILD EXIT CODE: ${PIPESTATUS[0]} ===" | tee -a build.log
+          echo "=== Gradle tasks related to assemble/apk/bundle ===" | tee -a build.log
+          ./gradlew tasks --all 2>&1 | grep -i -E "assemble|apk|bundle" | head -30 | tee -a build.log
+          echo "=== Checking app/build directory ===" | tee -a build.log
+          ls -la app/build/ 2>/dev/null | tee -a build.log
+          ls -la app/build/outputs/ 2>/dev/null | tee -a build.log
+          find app/build -name "*.apk" -o -name "*.aab" 2>/dev/null | tee -a build.log
 
       - name: Find and copy APK
         run: |
@@ -76,11 +81,6 @@ jobs:
             ls -la artifacts/app-debug.apk | tee -a build.log
           else
             echo "ERROR: No APK file found!" | tee -a build.log
-            echo "=== Checking app/build/outputs ===" | tee -a build.log
-            ls -la app/build/outputs/ 2>/dev/null || echo "No outputs dir" | tee -a build.log
-            ls -la app/build/outputs/apk/ 2>/dev/null || echo "No apk dir" | tee -a build.log
-            ls -la app/build/outputs/apk/debug/ 2>/dev/null || echo "No debug dir" | tee -a build.log
-            ls -la app/build/outputs/bundle/ 2>/dev/null || echo "No bundle dir" | tee -a build.log
             exit 1
           fi
 
