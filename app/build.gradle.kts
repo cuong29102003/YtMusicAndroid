@@ -63,9 +63,6 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1,LICENSE,NOTICE}/*"
         }
-        jniLibs {
-            pickFirsts += "libc++_shared.so"
-        }
     }
 }
 
@@ -135,15 +132,6 @@ dependencies {
 
     // WorkManager for background downloads
     implementation("androidx.work:work-runtime-ktx:2.9.0")
-
-    // Cast SDK for Chromecast
-    implementation("com.google.android.gms:play-services-cast-framework:21.4.0")
-
-    // ONNX Runtime for karaoke vocal separation
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.17.0")
-
-    // Network Service Discovery for AirPlay
-    implementation("androidx.annotation:annotation:1.7.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
