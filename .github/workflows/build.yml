@@ -58,29 +58,35 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
-          echo "=== BUILD EXIT CODE: ${PIPESTATUS[0]} ===" | tee -a build.log
-          echo "=== Gradle tasks related to assemble/apk/bundle ===" | tee -a build.log
-          ./gradlew tasks --all 2>&1 | grep -i -E "assemble|apk|bundle" | head -30 | tee -a build.log
-          echo "=== Checking app/build directory ===" | tee -a build.log
-          ls -la app/build/ 2>/dev/null | tee -a build.log
-          ls -la app/build/outputs/ 2>/dev/null | tee -a build.log
-          find app/build -name "*.apk" -o -name "*.aab" 2>/dev/null | tee -a build.log
+          echo "=== Starting gradle build ==="
+          ./gradlew assembleDebug --no-daemon --stacktrace > build.log 2>&1
+          BUILD_EXIT=${PIPESTATUS[0]}
+          echo "=== BUILD EXIT CODE: $BUILD_EXIT ===" >> build.log
+          cat build.log
+          echo "=== Gradle tasks related to assemble/apk/bundle ===" >> build.log
+          ./gradlew tasks --all >> build.log 2>&1
+          grep -i -E "assemble|apk|bundle" build.log | head -30 >> build.log
+          echo "=== Checking app/build directory ===" >> build.log
+          ls -la app/build/ 2>/dev/null >> build.log
+          ls -la app/build/outputs/ 2>/dev/null >> build.log
+          find app/build -name "*.apk" -o -name "*.aab" 2>/dev/null >> build.log
+          echo "=== END BUILD LOG ===" >> build.log
 
       - name: Find and copy APK
         run: |
-          echo "=== Finding APK files ===" | tee -a build.log
-          find . -name "*.apk" -type f 2>/dev/null | head -20 | tee -a build.log
-          find . -name "*.aab" -type f 2>/dev/null | head -20 | tee -a build.log
+          echo "=== Finding APK files ===" >> build.log
+          find . -name "*.apk" -type f 2>/dev/null | head -20 >> build.log
+          find . -name "*.aab" -type f 2>/dev/null | head -20 >> build.log
           APK_FILE=$(find . -name "*.apk" -type f 2>/dev/null | head -1)
-          echo "Found APK: $APK_FILE" | tee -a build.log
+          echo "Found APK: $APK_FILE" >> build.log
           if [ -n "$APK_FILE" ] && [ -f "$APK_FILE" ]; then
             mkdir -p artifacts
             cp "$APK_FILE" artifacts/app-debug.apk
-            echo "Copied to artifacts/app-debug.apk" | tee -a build.log
-            ls -la artifacts/app-debug.apk | tee -a build.log
+            echo "Copied to artifacts/app-debug.apk" >> build.log
+            ls -la artifacts/app-debug.apk >> build.log
           else
-            echo "ERROR: No APK file found!" | tee -a build.log
+            echo "ERROR: No APK file found!" >> build.log
+            cat build.log
             exit 1
           fi
 
