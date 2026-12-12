@@ -3,7 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.0.0"
     id("com.google.dagger.hilt.android") version "2.51"
     id("kotlin-kapt")
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.0.0"
 }
 
 android {
@@ -127,7 +126,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
-    // Serialization
+    // Serialization (built-in, no plugin needed)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
     // WorkManager for background downloads
